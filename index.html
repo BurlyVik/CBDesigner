@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece7df">
+  <title>Cuttingboard Designer</title>
+  <link rel="stylesheet" href="workshop.css">
+  <script defer src="design.js?v=deck-faces"></script>
+  <script defer src="viewport.js?v=manual-orbit"></script>
+  <script defer src="blueprint.js"></script>
+  <script defer src="workshop.js?v=manual-orbit"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1><svg class="icon brand" aria-hidden="true"><use href="#stock"/></svg>Cuttingboard Designer</h1>
+    <div class="actions">
+      <button id="project-setup">Project setup</button>
+      <label class="theme-picker">Theme
+        <select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="wintergreen">Wintergreen</option></select>
+      </label>
+      <button id="pdf"><svg class="icon" aria-hidden="true"><use href="#document"/></svg> Export PDF</button>
+      <button id="save"><svg class="icon" aria-hidden="true"><use href="#download"/></svg> Save .cbm</button>
+      <button id="wipe" class="danger">Wipeout</button>
+    </div>
+  </header>
+  <main class="workbench">
+    <section class="pane" aria-labelledby="face-title">
+      <header class="pane-heading"><h2 id="face-title">Face editor</h2><span id="face-name">Original · Top face</span></header>
+      <div class="face-work">
+        <nav class="toolrail" aria-label="Face editor tools and settings">
+          <button id="pencil" class="tool" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#pencil-icon"/></svg><span>Pencil</span></button>
+          <div class="color-tool">
+            <button id="fill" class="tool" aria-pressed="false" aria-expanded="false" aria-controls="palette"><svg class="icon" aria-hidden="true"><use href="#bucket"/></svg><span>Fill</span><span aria-hidden="true">▾</span></button>
+            <div id="palette" class="palette" hidden></div>
+          </div>
+          <button id="knife" class="tool" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#knife-icon"/></svg><span>Knife</span></button>
+          <button id="saw" class="tool" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#saw-icon"/></svg><span>Saw</span></button>
+          <hr>
+        <div class="group base-dimensions">
+          <label for="width">W</label><div class="size-stepper"><input id="width" aria-label="Base width" type="text" inputmode="decimal"></div>
+          <label for="height">H</label><div class="size-stepper"><input id="height" aria-label="Face height" type="text" inputmode="decimal"></div>
+          <label for="length">L</label><div class="size-stepper"><input id="length" aria-label="Extrusion length" type="text" inputmode="decimal"></div>
+          <select id="unit" aria-label="Measurement unit"><option value="mm">mm</option><option value="in">in</option></select>
+        </div>
+        <hr>
+        <div class="group">
+          <label>Divisions <input id="divisions" class="short" type="number" min="1" max="32" step="1"></label>
+          <button id="apply-grid">Apply</button><button id="whole">Whole units</button>
+        </div>
+        <hr>
+        <div class="group">
+          <label><input id="grid-measures" type="checkbox" checked> Grid dims</label>
+          <label><input id="design-measures" type="checkbox" checked> Design dims</label>
+          <button id="reset-face">Reset view</button>
+        </div>
+        <hr>
+        <button id="render-view" title="Apply pending wood colors to the 3D view">Render</button>
+        </nav>
+        <div class="face-surface"><canvas id="face" tabindex="0" aria-label="Two-dimensional face editor"></canvas></div>
+      </div>
+      <footer class="pane-footer"><span id="face-status"></span><span>Right-click with Fill to recolor up to pencil boundaries. With a drawing tool, right-click a mark or drag across it to erase.</span></footer>
+    </section>
+    <div id="pane-divider" class="resize-divider" role="separator" aria-label="Resize the 2D and 3D panes" aria-orientation="vertical" tabindex="0"></div>
+    <section class="pane" aria-labelledby="view-title">
+      <header class="pane-heading"><h2 id="view-title">3D view</h2><span id="renderer"></span></header>
+      <div class="prism-work">
+        <div class="viewport">
+          <canvas id="prism" aria-hidden="true"></canvas>
+          <canvas id="overlay" tabindex="0" aria-label="Select or orbit a prism in the 3D view"></canvas>
+        </div>
+        <div id="tools-divider" class="resize-divider" role="separator" aria-label="Resize the 3D toolbar" aria-orientation="vertical" tabindex="0"></div>
+        <nav class="toolrail prism-tools" aria-label="3D view tools and settings">
+          <button id="edit-face" disabled>Edit face</button>
+          <button id="rotate-face" disabled>Rotate face</button>
+          <button id="pull" disabled>Pull-out</button>
+          <hr>
+        <div class="group">
+          <fieldset class="choices"><legend>Prism</legend>
+            <label><input name="shape" value="Cube" type="radio" checked> Cube</label>
+            <label><input name="shape" value="Rectangle" type="radio"> Rectangle</label>
+            <label><input name="shape" value="Custom" type="radio"> Custom</label>
+          </fieldset>
+          <label><input id="hide-grid" type="checkbox"> Hide grid lines</label>
+          <label><input id="hide-measurements" type="checkbox"> Hide measurements</label>
+          <label><input id="shading" type="checkbox" checked> Shading</label>
+          <label><input id="show-light" type="checkbox" checked> Show light source</label>
+          <label><input id="hide-texture" type="checkbox"> Hide texture</label>
+          <label>Direction <input id="light-direction" type="range" min="0" max="360" value="140"><output id="light-direction-value">140°</output></label>
+          <label title="0° is above the model, 90° is level, and 180° is below">Elevation <input id="light-elevation" type="range" min="0" max="180" value="38"><output id="light-elevation-value">38°</output></label>
+          <label>Finish <select id="finish"><option value="matte">Matte</option><option value="eggshell">Eggshell</option><option value="gloss">Gloss</option></select></label>
+          <label><input id="oil-finish" type="checkbox"> Oil finish</label>
+          <button id="reset-view">Reset view</button>
+        </div>
+        <hr>
+        <div class="group">
+          <fieldset class="choices"><legend>Explode</legend>
+            <label><input name="explode" value="0" type="radio" checked> Assembled</label>
+            <label><input name="explode" value="1" type="radio"> Grid</label>
+            <label><input name="explode" value="2" type="radio"> Slice</label>
+            <label><input name="explode" value="8" type="radio"> Saw</label>
+            <label><input name="explode" value="3" type="radio"> All</label>
+          </fieldset>
+          <label class="spread">Spacing <input id="spread" type="range" min="0" max="100" value="35" disabled></label>
+        </div>
+        <hr>
+        <div class="group deck">
+          <span>Deck Size</span>
+          <label>W <input id="deck-width" type="number" min="0" step="1" aria-label="Deck width addition"><output id="width-add"></output></label>
+          <label>H <input id="deck-height" type="number" min="0" step="1" aria-label="Deck height addition"><output id="height-add"></output></label>
+          <label>L <input id="deck-length" type="number" min="0" step="1" aria-label="Deck length addition"><output id="length-add"></output></label>
+        </div>
+        <hr>
+        <div class="group">
+          <label title="Bevel the outside edges in the assembled 3D preview"><input id="chamfer" type="checkbox"> Chamfer edges</label>
+          <label>Face <select id="chamfer-face">
+            <option>Top</option><option>Bottom</option><option>Front</option><option>Back</option><option>Left</option><option>Right</option>
+          </select></label>
+          <label class="spread">Strength <input id="chamfer-strength" type="range" min="0" max="100" value="0" disabled></label>
+          <label>Type <select id="chamfer-type"><option value="flat">Flat</option><option value="round">Round</option></select></label>
+        </div>
+        </nav>
+      </div>
+      <footer class="pane-footer"><span id="view-status" aria-live="polite"></span><span>Right-drag to orbit · Middle-drag to pan · Scroll to zoom</span></footer>
+    </section>
+  </main>
+  <dialog id="project-dialog" aria-labelledby="project-dialog-title">
+    <form id="project-form">
+      <h2 id="project-dialog-title">Project setup</h2>
+      <label>Project name <input id="project-name" type="text" maxlength="100" required></label>
+      <label>Units <select id="project-unit"><option value="mm">Millimeters (mm)</option><option value="in">Inches (in)</option></select></label>
+      <fieldset class="project-dimensions">
+        <legend>Edge face size</legend>
+        <label>Width <input id="project-width" type="number" min="1" step="1" required></label>
+        <label>Height <input id="project-height" type="number" min="1" step="1" required></label>
+        <label>Extrusion length <input id="project-length" type="number" min="1" step="1" required></label>
+      </fieldset>
+      <div class="project-actions">
+        <button id="project-load" type="button">Load .cbm</button>
+        <input id="project-file" type="file" accept=".cbm,application/json" hidden>
+        <button id="project-cancel" type="button">Cancel</button>
+        <button type="submit">Apply project settings</button>
+      </div>
+      <p id="project-load-error" role="alert" hidden></p>
+    </form>
+  </dialog>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="stock" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v8l-9 5-9-5Z M3 8l9 5 9-5m-9 5v8m-4-10 9-5"/></symbol>
+    <symbol id="pencil-icon" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19l-5 1Zm10-14 4 4"/></symbol>
+    <symbol id="bucket" viewBox="0 0 24 24"><path d="m4 13 7-8 7 7-7 8-7-7Zm2-2h11m-6-6L9 3m11 12c-2 2-2 3.5 0 4s2-2 0-4Z"/></symbol>
+    <symbol id="knife-icon" viewBox="0 0 24 24"><path d="m3 19 9-9 4 4-9 8-4-3Zm9-9 3-6 6-2-2 7-3 5"/></symbol>
+    <symbol id="saw-icon" viewBox="0 0 24 24"><path d="M12 2l2 2 3-1 1 3 3 1-1 3 2 2-2 2 1 3-3 1-1 3-3-1-2 2-2-2-3 1-1-3-3-1 1-3-2-2 2-2-1-3 3-1 1-3 3 1Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zm8 0v5h4M9 12h6m-6 4h6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+  </svg>
+</body>
+</html>
